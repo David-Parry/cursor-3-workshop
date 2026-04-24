@@ -1,0 +1,32 @@
+---
+description: Load Qodo org coding rules during planning when the fetch skill and config exist
+alwaysApply: true
+---
+
+# Qodo rules during planning
+
+Before treating an **implementation plan** as final or writing production code, load and apply Qodo org rules when any of these apply:
+
+- Cursor **Plan mode** (e.g. **Shift+Tab** in the agent input)
+- The **`/plan`** command
+- The user asks for an **implementation plan** or uses **CreatePlan**
+
+## Steps
+
+1. **Skip** if `Qodo Rules Loaded` already appears in the conversation — do not re-fetch.
+
+2. **Invoke** the `qodo-get-rules` agent skill to fetch and apply rules.
+
+3. If the skill does not run or is unavailable, **read** `~/.agents/skills/qodo-get-rules/SKILL.md` and execute its workflow (scope detection → config check → query generation → API call → output).
+
+4. If `SKILL.md` is missing, tell the user:
+
+   > The qodo-get-rules skill is not installed. Run `npx skills add qodo-ai/qodo-skills/skills/qodo-get-rules` (or install it under `~/.agents/skills/qodo-get-rules/`). Run `qodo setup` if Qodo is not configured.
+
+   Then continue planning **without** Qodo rules — do not block.
+
+5. If rules cannot be fetched because there is no API key (check `QODO_API_KEY` first, then `~/.qodo/config.json`), tell the user that Qodo is not configured and continue **without** rules.
+
+## Applying rules
+
+Use returned rules by severity when refining the plan and in subsequent implementation: **ERROR** — must comply; **WARNING** — should comply; **RECOMMENDATION** — consider.
